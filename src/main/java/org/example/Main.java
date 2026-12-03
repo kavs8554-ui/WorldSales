@@ -1,4 +1,3 @@
-
 package org.example;
 
 import java.sql.Connection;
@@ -9,32 +8,34 @@ public class Main {
 
     public static void main(String[] args) {
 
+        System.out.println("WORLD SALES PROJECT");
+
+        Database.createTables();
+
         try (Connection connection = Database.connect()) {
 
-            if (connection == null) {
-                System.out.println("Нет подключения!");
-                return;
-            }
+            System.out.println(
+                    "Подключение к PostgreSQL успешно"
+            );
 
-            Statement statement =
-                    connection.createStatement();
+            String sql = """
+                    SELECT COUNT(*)
+                    FROM information_schema.tables
+                    WHERE table_schema = 'public'
+                    AND table_type = 'BASE TABLE'
+                    """;
 
-            ResultSet resultSet =
-                    statement.executeQuery(
-                            "SELECT current_database(), current_user"
+            try (Statement statement =
+                         connection.createStatement();
+                 ResultSet resultSet =
+                         statement.executeQuery(sql)) {
+
+                if (resultSet.next()) {
+                    System.out.println(
+                            "Количество таблиц: " +
+                                    resultSet.getInt(1)
                     );
-
-            while (resultSet.next()) {
-
-                System.out.println(
-                        "Название БД: " +
-                                resultSet.getString(1)
-                );
-
-                System.out.println(
-                        "Пользователь: " +
-                                resultSet.getString(2)
-                );
+                }
             }
 
         } catch (Exception e) {
