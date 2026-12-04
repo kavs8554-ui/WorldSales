@@ -123,4 +123,93 @@ public class Database {
         }
     }
 
+
+    private static void insertSale(
+            Connection connection,
+            PreparedStatement saleStatement,
+            Sale sale
+    ) throws SQLException {
+
+        int regionId = getOrCreateId(
+                connection,
+                """
+                INSERT INTO regions(name)
+                VALUES (?)
+                ON CONFLICT(name)
+                DO UPDATE SET name = EXCLUDED.name
+                RETURNING id
+                """,
+                sale.getRegion()
+        );
+
+        int countryId = getOrCreateId(
+                connection,
+                """
+                INSERT INTO countries(name, region_id)
+                VALUES (?, ?)
+                ON CONFLICT(name, region_id)
+                DO UPDATE SET name = EXCLUDED.name
+                RETURNING id
+                """,
+                sale.getCountry(),
+                String.valueOf(regionId)
+        );
+
+        int itemTypeId = getOrCreateId(
+                connection,
+                """
+                INSERT INTO item_types(name)
+                VALUES (?)
+                ON CONFLICT(name)
+                DO UPDATE SET name = EXCLUDED.name
+                RETURNING id
+                """,
+                sale.getItemType()
+        );
+
+        int channelId = getOrCreateId(
+                connection,
+                """
+                INSERT INTO sales_channels(name)
+                VALUES (?)
+                ON CONFLICT(name)
+                DO UPDATE SET name = EXCLUDED.name
+                RETURNING id
+                """,
+                sale.getSalesChannel()
+        );
+
+        int priorityId = getOrCreateId(
+                connection,
+                """
+                INSERT INTO priorities(name)
+                VALUES (?)
+                ON CONFLICT(name)
+                DO UPDATE SET name = EXCLUDED.name
+                RETURNING id
+                """,
+                sale.getOrderPriority()
+        );
+
+        saleStatement.setInt(1, countryId);
+        saleStatement.setInt(2, itemTypeId);
+        saleStatement.setInt(3, channelId);
+        saleStatement.setInt(4, priorityId);
+
+        saleStatement.setDate(
+                5,
+                Date.valueOf(sale.getOrderDate())
+        );
+
+        saleStatement.setInt(6, sale.getUnitsSold());
+
+        saleStatement.setBigDecimal(
+                7,
+                sale.getTotalProfit()
+        );
+
+        saleStatement.addBatch();
+    }
+
+
 }
