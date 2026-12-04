@@ -212,4 +212,63 @@ public class Database {
     }
 
 
+    public static void saveSales(List<Sale> sales) {
+
+        String insertSql = """
+            INSERT INTO sales (
+                country_id,
+                item_type_id,
+                channel_id,
+                priority_id,
+                order_date,
+                units_sold,
+                total_profit
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """;
+
+        try (Connection connection = connect()) {
+
+            connection.setAutoCommit(false);
+
+            try (PreparedStatement statement =
+                         connection.prepareStatement(insertSql)) {
+
+                for (Sale sale : sales) {
+
+                    insertSale(
+                            connection,
+                            statement,
+                            sale
+                    );
+                }
+
+                int[] results = statement.executeBatch();
+
+                connection.commit();
+
+                System.out.println(
+                        "Успешно сохранено продаж: " +
+                                results.length
+                );
+
+            } catch (Exception e) {
+
+                connection.rollback();
+
+                throw new RuntimeException(
+                        "Ошибка сохранения продаж",
+                        e
+                );
+            }
+
+        } catch (SQLException e) {
+
+            throw new RuntimeException(
+                    "Ошибка работы с PostgreSQL",
+                    e
+            );
+        }
+    }
+
 }
