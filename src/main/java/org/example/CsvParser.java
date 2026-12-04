@@ -16,7 +16,7 @@ import java.util.List;
 
 public class CsvParser {
     private static final String FILE_NAME =
-            "/Продажа продуктов в мире.csv";
+            "/WorldSales.csv";
 
     private static LocalDate parseDate(String value) {
 

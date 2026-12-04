@@ -3,43 +3,47 @@ package org.example;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.util.List;
 
 public class Main {
 
     public static void main(String[] args) {
 
-        System.out.println("WORLD SALES PROJECT");
+        System.out.println("WORLD SALES");
 
         Database.createTables();
 
-        try (Connection connection = Database.connect()) {
+        List<Sale> sales = CsvParser.parse();
 
-            System.out.println(
-                    "Подключение к PostgreSQL успешно"
-            );
+        Database.saveSales(sales);
 
-            String sql = """
-                    SELECT COUNT(*)
-                    FROM information_schema.tables
-                    WHERE table_schema = 'public'
-                    AND table_type = 'BASE TABLE'
-                    """;
+        checkDatabase();
 
-            try (Statement statement =
-                         connection.createStatement();
-                 ResultSet resultSet =
-                         statement.executeQuery(sql)) {
+    }
 
-                if (resultSet.next()) {
-                    System.out.println(
-                            "Количество таблиц: " +
-                                    resultSet.getInt(1)
-                    );
-                }
+    private static void checkDatabase() {
+
+        String sql = """
+                SELECT COUNT(*)
+                FROM sales
+                """;
+
+        try (Connection connection = Database.connect();
+             Statement statement =
+                     connection.createStatement();
+             ResultSet resultSet =
+                     statement.executeQuery(sql)) {
+
+            if (resultSet.next()) {
+
+                System.out.println(
+                        "Количество продаж в БД: " +
+                                resultSet.getInt(1)
+                );
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            throw new RuntimeException(e);
         }
     }
 }
