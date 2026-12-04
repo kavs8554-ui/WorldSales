@@ -229,6 +229,14 @@ public class Database {
 
             connection.setAutoCommit(false);
 
+            try (Statement clearStatement =
+                         connection.createStatement()) {
+
+                clearStatement.execute(
+                        "TRUNCATE TABLE sales RESTART IDENTITY"
+                );
+            }
+
             try (PreparedStatement statement =
                          connection.prepareStatement(insertSql)) {
 
