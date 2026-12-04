@@ -6,6 +6,11 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.math.BigDecimal;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Date;
+import java.util.List;
 
 public class Database {
 
@@ -90,4 +95,32 @@ public class Database {
             );
         }
     }
+
+
+    private static int getOrCreateId(
+            Connection connection,
+            String sql,
+            String... values
+    ) throws SQLException {
+
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            for (int i = 0; i < values.length; i++) {
+                statement.setString(i + 1, values[i]);
+            }
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+
+                if (resultSet.next()) {
+                    return resultSet.getInt("id");
+                }
+
+                throw new SQLException(
+                        "Не удалось получить ID справочника"
+                );
+            }
+        }
+    }
+
 }
