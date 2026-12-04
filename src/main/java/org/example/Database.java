@@ -96,18 +96,17 @@ public class Database {
         }
     }
 
-
     private static int getOrCreateId(
             Connection connection,
             String sql,
-            String... values
+            Object... values
     ) throws SQLException {
 
         try (PreparedStatement statement =
                      connection.prepareStatement(sql)) {
 
             for (int i = 0; i < values.length; i++) {
-                statement.setString(i + 1, values[i]);
+                statement.setObject(i + 1, values[i]);
             }
 
             try (ResultSet resultSet = statement.executeQuery()) {
@@ -122,7 +121,6 @@ public class Database {
             }
         }
     }
-
 
     private static void insertSale(
             Connection connection,
@@ -152,7 +150,7 @@ public class Database {
                 RETURNING id
                 """,
                 sale.getCountry(),
-                String.valueOf(regionId)
+                regionId
         );
 
         int itemTypeId = getOrCreateId(
