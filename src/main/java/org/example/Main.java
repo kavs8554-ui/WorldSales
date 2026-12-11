@@ -1,41 +1,98 @@
-
 package org.example;
 
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.Configuration;
 
+import org.jfree.chart.ChartFactory;
+import org.jfree.chart.ChartFrame;
+import org.jfree.chart.ChartUtils;
+import org.jfree.chart.JFreeChart;
+import org.jfree.data.category.DefaultCategoryDataset;
+
+import java.io.File;
+import java.util.List;
+
 public class Main {
 
     public static void main(String[] args) {
 
-        SessionFactory factory = null;
-
-        try {
-            factory = new Configuration()
-                    .configure("hibernate.cfg.xml")
-                    .buildSessionFactory();
-
-            System.out.println("Hibernate успешно настроен!");
-            System.out.println("Все Entity-классы зарегистрированы!");
-            System.out.println("Структура таблиц проверена!");
+        try (SessionFactory factory = new Configuration()
+                .configure("hibernate.cfg.xml")
+                .buildSessionFactory()) {
 
             try (Session session = factory.openSession()) {
 
-                session.doWork(connection -> {
-                    System.out.println("Подключение к PostgreSQL успешно!");
-                    System.out.println("База данных: " + connection.getCatalog());
-                });
+
+                String hql = """
+                        SELECT r.name, SUM(s.unitsSold)
+                        FROM Sale s
+                        JOIN s.country c
+                        JOIN c.region r
+                        GROUP BY r.name
+                        ORDER BY SUM(s.unitsSold) DESC
+                        """;
+
+                List<Object[]> results = session
+                        .createQuery(hql, Object[].class)
+                        .getResultList();
+
+                System.out.println("ПРОДАЖИ ПО РЕГИОНАМ");
+
+                DefaultCategoryDataset dataset =
+                        new DefaultCategoryDataset();
+
+                for (Object[] row : results) {
+
+                    String region = (String) row[0];
+                    Number unitsSold = (Number) row[1];
+
+                    System.out.println(
+                            region + ": " + unitsSold
+                    );
+
+                    dataset.addValue(
+                            unitsSold,
+                            "Продано товаров",
+                            region
+                    );
+                }
+
+
+                JFreeChart chart = ChartFactory.createBarChart(
+                        "Количество проданных товаров по регионам",
+                        "Регион",
+                        "Количество проданных товаров",
+                        dataset
+                );
+
+
+                ChartUtils.saveChartAsPNG(
+                        new File("sales_by_region.png"),
+                        chart,
+                        1200,
+                        700
+                );
+
+
+                ChartFrame frame = new ChartFrame(
+                        "Продажи по регионам",
+                        chart
+                );
+
+                frame.setSize(1200, 700);
+                frame.setVisible(true);
+
+                System.out.println();
+                System.out.println(
+                        "Диаграмма сохранена: sales_by_region.png"
+                );
             }
 
         } catch (Exception e) {
-            System.out.println("Ошибка проверки Hibernate!");
+            System.out.println("Ошибка выполнения запроса!");
             e.printStackTrace();
-
-        } finally {
-            if (factory != null) {
-                factory.close();
-            }
         }
     }
 }
+
