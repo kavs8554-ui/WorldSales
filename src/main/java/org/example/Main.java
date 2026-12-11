@@ -58,6 +58,28 @@ public class Main {
                     );
                 }
 
+                String hql2 = """
+                        SELECT c.name, SUM(s.totalProfit)
+                        FROM Sale s
+                        JOIN s.country c
+                        JOIN c.region r
+                        WHERE r.name IN ('Europe', 'Asia')
+                        GROUP BY c.name
+                        ORDER BY SUM(s.totalProfit) DESC
+                        """;
+
+                Object[] bestCountry = session
+                        .createQuery(hql2, Object[].class)
+                        .setMaxResults(1)
+                        .getSingleResult();
+
+                System.out.println();
+                System.out.println("СТРАНА С МАКСИМАЛЬНОЙ ПРИБЫЛЬЮ");
+                System.out.println("СРЕДИ ЕВРОПЫ И АЗИИ");
+
+                System.out.println("Страна: " + bestCountry[0]);
+                System.out.println("Общая прибыль: " + bestCountry[1]);
+
 
                 JFreeChart chart = ChartFactory.createBarChart(
                         "Количество проданных товаров по регионам",
