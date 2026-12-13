@@ -88,6 +88,33 @@ public class Main {
                         dataset
                 );
 
+                String hql3 = """
+                    SELECT c.name, SUM(s.totalProfit)
+                    FROM Sale s
+                    JOIN s.country c
+                    JOIN c.region r
+                    WHERE r.name IN (
+                        'Middle East and North Africa',
+                        'Sub-Saharan Africa'
+                    )
+                    GROUP BY c.name
+                    HAVING SUM(s.totalProfit) BETWEEN 420000 AND 440000
+                    ORDER BY SUM(s.totalProfit) DESC
+                    """;
+
+                List<Object[]> candidates = session
+                        .createQuery(hql3, Object[].class)
+                        .getResultList();
+
+                System.out.println();
+                System.out.println("СТРАНА С ПРИБЫЛЬЮ ОТ 420000 ДО 440000");
+
+                if (candidates.isEmpty()) {
+                    System.out.println("Подходящих стран не найдено.");
+                } else {
+                    System.out.println("Страна: " + candidates.get(0)[0]);
+                    System.out.println("Общая прибыль: " + candidates.get(0)[1]);
+                }
 
                 ChartUtils.saveChartAsPNG(
                         new File("sales_by_region.png"),
