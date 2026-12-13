@@ -150,8 +150,6 @@
 
 ![Диаграмма продаж по регионам](screenshots/sales_by_region.png)
 
-![Результаты первого задания](screenshots/task1_console.png)
-
 ### Задание 2. Страна с самой высокой общей прибылью среди Europe и Asia
 
 Я написала HQL-запрос, который выбирает страны из регионов Europe и Asia, группирует продажи по странам и вычисляет сумму общей прибыли.
@@ -194,3 +192,11 @@
 - `pom.xml` — зависимости Maven.
 
 ## 8. Скриншоты
+1. Страны из регионов Middle East and North Africa и Sub-Saharan Africa(для демонстрации того, что страны с заданным в условии диапазоном отсутствуют):
+    ![sc1](screenshots/sc1.png)
+2. Структура проекта в IntelliJ IDEA
+    ![sc2](screenshots/sc2.png)
+3. Структура базы данных PostgreSQL
+    ![sc3](screenshots/sc3.png)
+4. Данные в таблице sales
+    ![sc4](screenshots/sc4.png)
